@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const links = [
+  { name: "Facebook", href: "https://www.facebook.com/mahar.rizwanhassan", color: "#1877F2" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/rizwanhassan7426/", color: "#0A66C2" },
+  { name: "TikTok", href: "https://www.tiktok.com/@maharrizwanhassan?_r=1&_t=ZS-96EjggLmfG0", color: "#ffffff" },
+  { name: "WhatsApp", href: "https://wa.me/923277276019", color: "#25D366" },
+];
+
+export default function SocialLinks() {
+  const [visible, setVisible] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 80);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // 🎙 SIMPLE VOICE (FIXED WORKING)
+  const speak = (text: string) => {
+    if (!("speechSynthesis" in window)) return;
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    const voices = window.speechSynthesis.getVoices();
+    utterance.voice = voices.find(v => v.lang.includes("en")) || voices[0];
+
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  return (
+    <div
+      className={`fixed bottom-6 right-6 z-50 flex items-center gap-4 transition-all duration-700
+      ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+    >
+      {links.map((item) => (
+        <div
+          key={item.name}
+          className="relative flex items-center group"
+          onMouseEnter={() => {
+            setHovered(item.name);
+            speak(item.name);
+          }}
+          onMouseLeave={() => setHovered(null)}
+        >
+          {/* ICON */}
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:scale-110 transition p-2"
+          >
+            {item.name === "Facebook" && (
+              <svg className="w-7 h-7" fill={item.color} viewBox="0 0 24 24">
+                <path d="M22 12a10 10 0 10-11.5 9.9v-7H8v-3h2.5V9.5c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.3c-1.3 0-1.7.8-1.7 1.6V12H16l-.4 3h-2.2v7A10 10 0 0022 12z"/>
+              </svg>
+            )}
+
+            {item.name === "Instagram" && (
+              <svg className="w-7 h-7" viewBox="0 0 24 24">
+                <defs>
+                  <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#f58529" />
+                    <stop offset="50%" stopColor="#dd2a7b" />
+                    <stop offset="100%" stopColor="#515bd4" />
+                  </linearGradient>
+                </defs>
+                <path fill="url(#ig)" d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm5 5a5 5 0 100 10 5 5 0 000-10zm6-1a1 1 0 10-2 0 1 1 0 002 0z"/>
+              </svg>
+            )}
+
+            {item.name === "LinkedIn" && (
+              <svg className="w-7 h-7" fill={item.color} viewBox="0 0 24 24">
+                <path d="M4 3a2 2 0 100 4 2 2 0 000-4zm1 6H3v12h2V9zm4 0H7v12h2v-6c0-3.3 4-3.6 4 0v6h2v-7c0-5.4-6-5.2-6-2.5V9z"/>
+              </svg>
+            )}
+
+            {item.name === "TikTok" && (
+              <svg className="w-7 h-7 fill-white" viewBox="0 0 24 24">
+                <path d="M21 8.5a6.5 6.5 0 01-5.3-2.7v9.1a5.4 5.4 0 11-5.4-5.4c.3 0 .6 0 .9.1v2.8a2.6 2.6 0 10 1.8 2.5V2h2.7a6.5 6.5 0 005.3 2.7z"/>
+              </svg>
+            )}
+
+            {item.name === "WhatsApp" && (
+              <svg className="w-7 h-7" fill={item.color} viewBox="0 0 24 24">
+                <path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2z"/>
+              </svg>
+            )}
+          </a>
+
+          {/* NAME SHOW ON HOVER */}
+          <span
+            className={`absolute -top-10 px-3 py-1 text-sm rounded-md bg-black/70 text-white backdrop-blur-md border border-white/10 transition-all duration-300 whitespace-nowrap
+            ${hovered === item.name ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
+          >
+            {item.name}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}

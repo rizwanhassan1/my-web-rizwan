@@ -1,65 +1,163 @@
+"use client";
+
 import Image from "next/image";
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import SocialLinks from "../components/SocialLinks";
 
 export default function Home() {
+  const [showPage, setShowPage] = useState(false);
+
+  const speakText = (text: string) => {
+    if (!("speechSynthesis" in window)) return;
+
+    const run = () => {
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      const voices = window.speechSynthesis.getVoices();
+      utterance.voice =
+        voices.find(v => v.lang.includes("en")) || voices[0];
+
+      utterance.rate = 0.92;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = run;
+    } else {
+      run();
+    }
+  };
+
+  useEffect(() => {
+    speakText("Welcome to my Portfolio");
+    const t = setTimeout(() => setShowPage(true), 1800);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      {!showPage ? (
+        <section className="min-h-screen flex items-center justify-center bg-black text-white">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1 }}
+            className="text-center"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <motion.div
+              animate={{ rotate: [0, 12, -12, 0] }}
+              transition={{ repeat: Infinity, duration: 1 }}
+              className="text-8xl"
+            >
+              ⚡
+            </motion.div>
+
+            <h2 className="mt-6 text-lg tracking-widest text-gray-400">
+              Welcome to my Portfolio
+            </h2>
+          </motion.div>
+        </section>
+      ) : (
+        <section className="relative min-h-screen flex items-center justify-center bg-black text-white overflow-hidden px-6">
+
+          {/* Deep cinematic gradient layers */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#1a1a2e,#000000)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,#0f0c29,#000000)] opacity-70" />
+
+          {/* Neon grid effect */}
+          <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[
+          size-[60px_60px]" />
+
+          {/* Floating glow orbs */}
+          <motion.div
+            className="absolute w-125] h-125 bg-pink-500/20 blur-3xl rounded-full top-10 left-10"
+            animate={{ scale: [1, 1.15, 1] }}
+            transition={{ duration: 6, repeat: Infinity }}
+          />
+
+          <motion.div
+            className="absolute w-150 h-150 bg-cyan-500/20 blur-3xl rounded-full bottom-10 right-10"
+            animate={{ scale: [1, 1.1, 1] }}
+            transition={{ duration: 7, repeat: Infinity }}
+          />
+
+          {/* Main Content */}
+          <div className="relative z-10 grid md:grid-cols-2 gap-20 max-w-6xl items-center">
+
+            {/* LEFT */}
+            <motion.div
+              initial={{ opacity: 0, x: -80 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1 }}
+              className="space-y-6"
+            >
+              <h1 className="text-6xl md:text-7xl font-extrabold leading-tight">
+                Rizwan <span className="text-cyan-400">Hassan</span>
+              </h1>
+
+              <p className="text-lg text-gray-300">
+                Building <span className="text-pink-400 font-semibold">AI Systems</span>,  
+                Modern Web Apps & High-Performance Digital Products.
+              </p>
+
+              <p className="text-gray-500 max-w-xl">
+                Specializing in Next.js, TypeScript, automation workflows and scalable UI engineering for modern businesses.
+              </p>
+
+              {/* CTA */}
+              <div className="flex gap-4 pt-4">
+                <a
+                  href="/projects"
+                  className="px-8 py-3 rounded-xl bg-linear-to-r from-pink-500 to-cyan-400 text-black font-semibold hover:scale-105 transition"
+                >
+                  View Work
+                </a>
+
+                <a
+                  href="/contact"
+                  className="px-8 py-3 rounded-xl border border-white/20 hover:bg-white/10 transition"
+                >
+                  Contact
+                </a>
+              </div>
+            </motion.div>
+
+            {/* RIGHT */}
+            <motion.div
+              initial={{ opacity: 0, x: 80 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1 }}
+              className="flex justify-center"
+            >
+              <div className="relative">
+
+                {/* glow ring */}
+                <motion.div
+                  className="absolute inset-0 rounded-full bg-linear-to-r from-pink-500 via-purple-500 to-cyan-400 blur-3xl opacity-70"
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+                />
+
+                <Image
+                  src="/1.jpeg"
+                  alt="Usman"
+                  width={400}
+                  height={400}
+                  className="relative rounded-full border border-white/20 shadow-2xl"
+                />
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      )}
+
+      <SocialLinks />
+    </>
   );
 }
